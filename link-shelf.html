@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Link shelf</title>
+<meta name="description" content="Good things to read and watch, saved and shared.">
+<meta property="og:title" content="Link shelf">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17150f);--ink:light-dark(#1b1710,#f6f0e2);--soft:light-dark(#645c4c,#b9ae98);--line:light-dark(#ddd6c6,#3b362a);--wall:light-dark(#ffcf33,#e2b01c);--go:light-dark(#1f49d8,#8ea9ff);--goink:light-dark(#fff,#10131f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+.in{max-width:860px;margin:auto;padding-inline:16px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;border-radius:8px;padding:0 16px;font-weight:600;background:none}
+.main{background:var(--go);color:var(--goink)}
+input,select,textarea{width:100%;min-height:44px;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg)}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--wall);color:#1b1710;padding-top:24px}
+h1{font-size:clamp(32px,8vw,48px);line-height:1.05;font-weight:800;margin:0}
+header p{margin:6px 0 0}
+#shelf{display:flex;align-items:flex-end;gap:3px;height:236px;margin-top:12px;overflow-x:auto;scrollbar-width:none}
+#shelf a{flex:none;display:flex;align-items:center;padding:12px 0;border-radius:3px 3px 0 0;text-decoration:none;font-weight:600;font-size:14px;line-height:1;writing-mode:vertical-rl;overflow:hidden;transition:translate .15s}
+#shelf a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-height:100%;margin:auto}
+#shelf a:hover,#shelf a:focus-visible{translate:0 -10px}
+#shelf p{align-self:center;margin:auto;font-weight:600;text-align:center;max-width:26ch}
+.plank{height:14px;background:#1b1710}
+</style>
+<header><div class="in"><h1>Link shelf</h1><p>Good things to read and watch. Tap a spine to open it.</p><div id="shelf"><p>Loading the shelf…</p></div></div><div class="plank"></div></header>
+<style>
+#add{padding-block:20px;border-bottom:1.5px solid var(--line)}
+#add h2{font-size:20px;margin:0 0 10px}
+#add textarea{min-height:84px;resize:vertical;overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px;margin-block:10px}
+label{display:block;font-size:14px;font-weight:600}label>*{margin-top:4px;font-weight:400;font-size:16px}
+.act{display:flex;gap:8px;margin-top:12px}
+#msg{margin:10px 0 0;min-height:24px;font-size:15px}#msg button{color:var(--go);padding:0 8px}
+</style>
+<form id="add" class="in" hidden>
+<h2 id="mode">Add to the shelf</h2>
+<label>Link, or many links with one on each line<textarea id="urls" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://…"></textarea></label>
+<div class="two"><label>Title<input id="name" placeholder="Optional" maxlength="160"></label><label>Topic<select id="topic"></select></label></div>
+<label>Why it's worth it<input id="note" placeholder="Optional" maxlength="240"></label>
+<div class="act"><button class="main" id="save">Save</button><button type="button" id="cancel" hidden>Cancel</button></div>
+</form>
+<div class="in"><p id="msg" role="status"></p></div>
+<style>
+#find{display:grid;gap:10px;padding-block:4px 8px}
+#tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+#tabs button{flex:none;border:1.5px solid var(--line);padding:0 14px}
+#tabs [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+ul{list-style:none;margin:0;padding:0 16px 64px}
+li{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:14px;padding-block:14px;border-bottom:1.5px solid var(--line)}
+li i{border-radius:3px}
+li a{color:inherit;font-weight:600;font-size:17px;line-height:1.35;overflow-wrap:anywhere;text-decoration:none;display:block;padding-block:2px}
+li a:hover{text-decoration:underline}
+li p{margin:2px 0 0;overflow-wrap:anywhere}li small{font-size:14px;color:var(--soft)}
+li div:last-child{display:flex}li button{padding:0 10px;font-size:14px;color:var(--soft)}
+@media(max-width:560px){li div:last-child{grid-column:2}li div:last-child button:first-child{margin-left:-10px}}
+</style>
+<div id="find" class="in"><input id="q" type="search" placeholder="Search" aria-label="Search the shelf"><div id="tabs"></div></div>
+<ul id="list" class="in"></ul>
+<style>
+footer{padding-block:20px 48px;color:var(--soft);font-size:15px}
+footer>button{padding:0 12px 0 0}
+#own{border:1.5px solid var(--line);border-radius:8px;padding:16px;margin-top:8px;color:var(--ink)}
+#own p{margin:0 0 12px}#own a{color:var(--go)}
+</style>
+<footer class="in"><button type="button" id="share">Share this shelf</button><button type="button" id="owner" aria-expanded="false">Owner</button>
+<form id="own" hidden><p id="ownsay"></p><label id="keyrow">GitHub key<input id="key" type="password" autocomplete="off"></label><div class="act"><button class="main" id="keep">Unlock saving</button><button type="button" id="lock" hidden>Lock this device</button></div></form></footer>
+<script>
+{
+const $=i=>document.getElementById(i),el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+const TOPICS={AI:['#1f49d8','#fff'],Mindset:['#d8341f','#fff'],Business:['#1b1710','#ffcf33'],Learning:['#f3a7c4','#1b1710'],Fitness:['#0f7a4d','#fff'],Food:['#ef7d1a','#1b1710'],Family:['#fffaf0','#1b1710'],Other:['#5a4a8a','#fff']};
+const REPO='donghodeotay/Daily-dose',FILE='links.json',API=`https://api.github.com/repos/${REPO}/contents/${FILE}`,KEY='link-shelf-key';
+let key='',links=[],topic='All',editing=null,canWrite=false,ready=false;
+$('topic').append(...Object.keys(TOPICS).map(t=>el('option',{textContent:t})));$('topic').value='Other';
+const tone=l=>TOPICS[l.topic]||TOPICS.Other;
+const host=u=>{try{return new URL(u).hostname.replace(/^www\.|^m\./,'')}catch{return''}};
+const safe=u=>/^https?:\/\//i.test(u)?u:'';
+// Drop tracking parts of an address, so shared links don't carry the saver's trail.
+function clean(raw){try{const u=new URL(raw);for(const k of[...u.searchParams.keys()])if(/^(utm_.*|fbclid|mibextid|igsh|gclid|si)$/i.test(k))u.searchParams.delete(k);return /^https?:$/.test(u.protocol)?u.href:''}catch{return''}}
+function parse(text){const out=[];for(const line of text.split(/\n+/)){const all=line.match(/https?:\/\/[^\s<>"]+/gi)||[];const before=line.split(/https?:\/\//i)[0].replace(/[\s\-–:|•[\]()*]+$/,'').replace(/^[\s\-–•*[]+/,'');all.forEach((r,i)=>{const url=clean(r.replace(/[),.;\]]+$/,''));if(url)out.push({url,title:all.length===1&&i===0?before:''})})}return out}
+function say(text,label,fn){$('msg').replaceChildren(text);if(fn)$('msg').append(' ',el('button',{type:'button',textContent:label,onclick:fn}))}
+const fail=e=>say({401:'GitHub did not accept your key. It may have expired. Open Owner below and paste a new one.',403:'Your key cannot write to this repository. It needs Contents: Read and write.',404:'Your key cannot reach this repository. Check that it was made for Daily-dose.'}[e?.status]||'That did not save. Check your connection and try again.');
+const enc=t=>{let b='';for(const c of new TextEncoder().encode(t))b+=String.fromCharCode(c);return btoa(b)},dec=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+const call=(method,body)=>fetch(API,{method,cache:'no-store',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+key},...(body?{body:JSON.stringify(body)}:{})});
+const bad=res=>Object.assign(new Error('github'),{status:res.status});
+const tidy=a=>(Array.isArray(a)?a:[]).filter(l=>l&&safe(String(l.url||''))).map(l=>({id:String(l.id),url:String(l.url),title:String(l.title||host(l.url)),topic:TOPICS[l.topic]?l.topic:'Other',note:String(l.note||''),at:+l.at||0})).sort((a,b)=>b.at-a.at);
+// Read the newest file straight from GitHub (owner only).
+async function latest(){const res=await call('GET');if(res.status===404)return{list:[]};if(!res.ok)throw bad(res);const j=await res.json();return{list:tidy(JSON.parse(dec(j.content)||'[]')),sha:j.sha}}
+// Change the newest copy, so two devices never overwrite each other.
+async function change(fn,message){for(let i=0;;i++){const{list,sha}=await latest(),next=tidy(fn(list)),res=await call('PUT',{message,content:enc(JSON.stringify(next,null,1)),...(sha?{sha}:{})});
+  if(res.ok){links=next;ready=true;draw();return}if(![409,422].includes(res.status)||i>2)throw bad(res)}}
+function draw(){
+  const shelf=$('shelf');
+  if(ready)shelf.replaceChildren(...(links.length?links.slice(0,60).map(l=>{const[b,c]=tone(l),n=[...l.id].reduce((a,x)=>a*31+x.charCodeAt(0)>>>0,7),a=el('a',{href:safe(l.url),target:'_blank',rel:'noopener',title:l.title},el('span',{textContent:l.title}));a.style=`background:${b};color:${c};height:${150+n%68}px;width:${34+(n>>8)%14}px`;return a}):[el('p',{textContent:canWrite?'The shelf is empty. Paste your first link below.':'Nothing on the shelf yet.'})]));
+  const used=['All',...Object.keys(TOPICS).filter(t=>links.some(l=>l.topic===t))];if(!used.includes(topic))topic='All';
+  $('find').hidden=!links.length;
+  $('tabs').replaceChildren(...used.map(t=>{const b=el('button',{type:'button',textContent:t,onclick(){topic=t;draw()}});b.setAttribute('aria-pressed',t===topic);return b}));
+  const q=$('q').value.trim().toLowerCase(),show=links.filter(l=>(topic==='All'||l.topic===topic)&&(!q||[l.title,l.note,l.url,l.topic].join(' ').toLowerCase().includes(q)));
+  $('list').replaceChildren(...show.map(l=>{const i=el('i');i.style.background=tone(l)[0];if(l.topic==='Family')i.style.outline='1.5px solid var(--line)';
+    const body=el('div',{},el('a',{href:safe(l.url),target:'_blank',rel:'noopener',textContent:l.title}));if(l.note)body.append(el('p',{textContent:l.note}));body.append(el('small',{textContent:`${l.topic} · ${host(l.url)} · ${new Date(l.at).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}`}));
+    const tools=el('div',{},el('button',{type:'button',textContent:'Copy link',async onclick(){try{await navigator.clipboard.writeText(l.url);this.textContent='Copied'}catch{this.textContent='Not copied'}}}));
+    if(canWrite)tools.append(el('button',{type:'button',textContent:'Edit',onclick(){edit(l)}}),el('button',{type:'button',textContent:'Remove',onclick(){remove(l)}}));
+    return el('li',{},i,body,tools)}),...(ready&&links.length&&!show.length?[el('li',{},el('i'),el('p',{textContent:'Nothing matches that search.'}))]:[]));
+}
+function edit(l){editing=l;$('mode').textContent='Edit link';$('urls').value=l.url;$('name').value=l.title;$('topic').value=TOPICS[l.topic]?l.topic:'Other';$('note').value=l.note||'';$('cancel').hidden=false;$('add').scrollIntoView();$('name').focus()}
+function reset(){editing=null;$('mode').textContent='Add to the shelf';for(const i of['urls','name','note'])$(i).value='';$('cancel').hidden=true}
+async function remove(l){try{await change(a=>a.filter(x=>x.id!==l.id),'Remove a link');say(`Removed “${l.title}”.`,'Undo',async()=>{try{await change(a=>[...a.filter(x=>x.id!==l.id),l],'Put a link back');say('It is back on the shelf.')}catch(e){fail(e)}})}catch(e){fail(e)}}
+$('cancel').onclick=reset;$('q').oninput=draw;
+$('add').onsubmit=async ev=>{ev.preventDefault();
+  const found=parse($('urls').value),t=$('topic').value,note=$('note').value.trim(),title=$('name').value.trim();
+  if(!found.length)return say('Paste a full link that starts with https://');
+  $('save').disabled=true;
+  try{
+    if(editing){const l={...editing,url:found[0].url,title:title||found[0].title||host(found[0].url),topic:t,note};await change(a=>[...a.filter(x=>x.id!==l.id),l],'Edit a link');reset();say('Changes saved.')}
+    else{const now=Date.now(),fresh=[],one=found.length===1;let skip=0;
+      for(const f of found){if([...links,...fresh].some(l=>l.url===f.url)){skip++;continue}const n=fresh.length;fresh.push({id:now.toString(36)+n+Math.random().toString(36).slice(2,6),url:f.url,title:(one&&title)||f.title||host(f.url),topic:t,note:one?note:'',at:now-n})}
+      const n=fresh.length;if(n){await change(a=>[...a,...fresh.filter(f=>!a.some(l=>l.url===f.url))],n===1?'Add a link':`Add ${n} links`);reset()}
+      say((n?`${n} ${n===1?'link':'links'} added. Visitors see it in a minute or two.`:'Nothing new to add.')+(skip?` ${skip} already on the shelf.`:''))}
+  }catch(e){fail(e)}finally{$('save').disabled=false}};
+const none=t=>{$('shelf').replaceChildren(el('p',{textContent:t}))};
+const MAKE='https://github.com/settings/personal-access-tokens/new?name=Link+shelf&contents=write';
+function mode(){canWrite=!!key;$('add').hidden=!canWrite;$('keyrow').hidden=$('keep').hidden=canWrite;$('lock').hidden=!canWrite;
+  $('ownsay').replaceChildren(...(canWrite?['Saving is on for this device.']:['Only the owner needs this. Paste a ',el('a',{href:MAKE,target:'_blank',rel:'noopener',textContent:'GitHub key'}),' that can write to Daily-dose. It stays on this device and is sent only to GitHub.']));draw()}
+async function load(){
+  try{
+    if(key){try{links=(await latest()).list;ready=true;return draw()}catch(e){if([401,403,404].includes(e.status))fail(e)}}
+    const res=await fetch(FILE+'?t='+Date.now(),{cache:'no-store'});
+    if(res.status===404)links=[];else if(!res.ok)throw bad(res);else links=tidy(await res.json());
+    ready=true;draw();
+  }catch{if(!ready)none('The shelf could not load. Check your connection and reload.')}
+}
+$('owner').onclick=()=>{const o=$('own');o.hidden=!o.hidden;$('owner').setAttribute('aria-expanded',!o.hidden);if(!o.hidden)o.scrollIntoView({block:'center'})};
+$('own').onsubmit=async ev=>{ev.preventDefault();const k=$('key').value.trim();if(!k)return;key=k;$('keep').disabled=true;
+  try{links=(await latest()).list;ready=true;try{localStorage.setItem(KEY,key)}catch{}$('key').value='';$('own').hidden=true;mode();say('Saving is on for this device.');$('add').scrollIntoView()}
+  catch(e){key='';mode();$('ownsay').textContent=e.status===401?'GitHub did not accept that key. Copy it again and check that nothing is missing.':'That did not work. Check your connection and try again.'}
+  finally{$('keep').disabled=false}};
+$('lock').onclick=()=>{key='';try{localStorage.removeItem(KEY)}catch{}mode();say('Saving is off on this device.')};
+$('share').onclick=async()=>{const url=location.href.split('#')[0];try{if(navigator.share)await navigator.share({title:'Link shelf',url});else{await navigator.clipboard.writeText(url);say('Address copied.')}}catch{}};
+try{key=localStorage.getItem(KEY)||''}catch{}
+$('find').hidden=true;mode();
+// link-shelf.html#add=<address> fills in the form, for an iPhone Shortcut.
+const m=location.hash.match(/^#add=(.+)/);if(m){try{$('urls').value=decodeURIComponent(m[1])}catch{$('urls').value=m[1]}history.replaceState(null,'',location.pathname);if(!key)say('Unlock saving on this device first: open Owner below.')}
+load();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!editing)load()});
+}
+</script>
+</body>
+</html>
